@@ -1,0 +1,14 @@
+{
+  "profiles": {
+    "36HUB": {
+      "commandName": "Project",
+      "launchBrowser": false,
+      "applicationUrl": "http://127.0.0.1:5202",
+      "workingDirectory": "..\\..\\.run\\visual-studio",
+      "environmentVariables": {
+        "DOTNET_ENVIRONMENT": "Hub36VisualStudio",
+        "ASPNETCORE_ENVIRONMENT": "Hub36VisualStudio"
+      }
+    }
+  }
+}

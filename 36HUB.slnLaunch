@@ -1,0 +1,31 @@
+[
+  {
+    "Name": "36HUB - Web + 5 services",
+    "Projects": [
+      {
+        "Path": "backend\\Identity\\Identity.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "backend\\Computer\\Computer.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "backend\\Session\\Session.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "backend\\Food\\Food.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "backend\\Billing\\Billing.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "backend\\Gateway\\Gateway.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

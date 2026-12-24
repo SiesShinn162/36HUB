@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/backend/">
+    <Project Path="backend/Common/Common.csproj" />
+    <Project Path="backend/Identity/Identity.csproj" />
+    <Project Path="backend/Computer/Computer.csproj" />
+    <Project Path="backend/Session/Session.csproj" />
+    <Project Path="backend/Food/Food.csproj" />
+    <Project Path="backend/Billing/Billing.csproj" />
+    <Project Path="backend/Gateway/Gateway.csproj" />
+  </Folder>
+</Solution>

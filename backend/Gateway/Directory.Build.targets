@@ -1,0 +1,23 @@
+<Project>
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug' and '$(OS)' == 'Windows_NT'">
+    <Hub36Root>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/../..'))</Hub36Root>
+    <Hub36Web>$(Hub36Root)/web</Hub36Web>
+    <Hub36VisualStudioDirectory>$(Hub36Root)/.run/visual-studio</Hub36VisualStudioDirectory>
+    <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
+  </PropertyGroup>
+
+  <Target Name="RestoreHub36WebPackages" Condition="!Exists('$(Hub36Web)/node_modules/.bin/vite.cmd')">
+    <Exec Command="npm.cmd ci --no-audit --no-fund" WorkingDirectory="$(Hub36Web)" />
+  </Target>
+
+  <Target Name="PrepareHub36VisualStudio" BeforeTargets="Build"
+          DependsOnTargets="RestoreHub36WebPackages"
+          Condition="'$(Configuration)' == 'Debug' and '$(OS)' == 'Windows_NT'
+                     and '$(DesignTimeBuild)' != 'true'
+                     and ('$(BuildingInsideVisualStudio)' == 'true' or '$(Hub36VisualStudioBuild)' == 'true')">
+    <Exec Command="node &quot;$(Hub36Root)/infra/visual-studio.mjs&quot;"
+          WorkingDirectory="$(Hub36Root)" />
+    <Exec Command="npm.cmd run build -- --outDir &quot;$(Hub36VisualStudioDirectory)/wwwroot&quot; --emptyOutDir"
+          WorkingDirectory="$(Hub36Web)" />
+  </Target>
+</Project>

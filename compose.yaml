@@ -1,0 +1,102 @@
+name: 36hub
+
+x-endpoints: &endpoints
+  Services__Identity: http://identity:8080
+  Services__Computer: http://computer:8080
+  Services__Session: http://session:8080
+  Services__Food: http://food:8080
+  Services__Billing: http://billing:8080
+
+x-environment: &environment
+  <<: *endpoints
+  SqlConnection: "Server=sql,1433;Encrypt=true;TrustServerCertificate=true"
+  JwtKey: ${JWT_KEY:?Set JWT_KEY with at least 32 bytes}
+  InternalKey: ${INTERNAL_KEY:?Set INTERNAL_KEY with at least 32 bytes}
+  Demo: "${DEMO:-true}"
+  DbPrefix: "${DB_PREFIX:-}"
+  Logging__LogLevel__Default: Warning
+
+x-service: &service
+  environment: *environment
+  depends_on:
+    setup:
+      condition: service_completed_successfully
+  restart: on-failure:3
+
+services:
+  sql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_MEMORY_LIMIT_MB: "2048"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD}
+    volumes:
+      - data:/var/opt/mssql
+    healthcheck:
+      test: ['CMD-SHELL', 'SQLCMDPASSWORD="$$MSSQL_SA_PASSWORD" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -Q "SELECT 1"']
+      start_period: 25s
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+  setup:
+    build: { context: ., target: setup }
+    depends_on:
+      sql:
+        condition: service_healthy
+    environment:
+      SQLCMDPASSWORD: ${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD}
+      Demo: "${DEMO:-true}"
+      DbPrefix: "${DB_PREFIX:-}"
+      Identity: ${SQL_IDENTITY:?Run docker-env.ps1}
+      Computer: ${SQL_COMPUTER:?Run docker-env.ps1}
+      Session: ${SQL_SESSION:?Run docker-env.ps1}
+      Food: ${SQL_FOOD:?Run docker-env.ps1}
+      Billing: ${SQL_BILLING:?Run docker-env.ps1}
+
+  identity:
+    <<: *service
+    build: { context: ., target: service, args: { SERVICE: Identity } }
+    environment:
+      <<: *environment
+      SqlPassword: ${SQL_IDENTITY}
+      AdminPassword: "${ADMIN_PASSWORD:-}"
+
+  computer:
+    <<: *service
+    environment:
+      <<: *environment
+      SqlPassword: ${SQL_COMPUTER}
+    build: { context: ., target: service, args: { SERVICE: Computer } }
+
+  session:
+    <<: *service
+    environment:
+      <<: *environment
+      SqlPassword: ${SQL_SESSION}
+    build: { context: ., target: service, args: { SERVICE: Session } }
+
+  food:
+    <<: *service
+    environment:
+      <<: *environment
+      SqlPassword: ${SQL_FOOD}
+    build: { context: ., target: service, args: { SERVICE: Food } }
+
+  billing:
+    <<: *service
+    environment:
+      <<: *environment
+      SqlPassword: ${SQL_BILLING}
+    build: { context: ., target: service, args: { SERVICE: Billing } }
+
+  gateway:
+    build: { context: ., target: gateway, args: { SERVICE: Gateway } }
+    environment: *endpoints
+    depends_on: [identity, computer, session, food, billing]
+    ports:
+      - "${GATEWAY_BIND:-127.0.0.1}:${GATEWAY_PORT:-5100}:8080"
+
+volumes:
+  data:
